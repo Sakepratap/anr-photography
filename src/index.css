@@ -3,12 +3,63 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  /* Lenis smooth scroll specifications */
+  html.lenis, html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  .lenis.lenis-smooth [data-lenis-prevent] {
+    overscroll-behavior: contain;
+  }
+
+  .lenis.lenis-stopped {
+    overflow: hidden;
+  }
+
+  .lenis.lenis-scrolling iframe {
+    pointer-events: none;
+  }
+  
   body {
     @apply bg-luxury-black-deep text-neutral-100 font-sans;
+    /* Hide native cursor for desktop users with fine pointers to allow elegant custom cursor */
+    @media (pointer: fine) {
+      cursor: none;
+    }
   }
   
   h1, h2, h3, h4, h5, h6 {
     @apply font-serif;
+  }
+
+  /* Style custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: #050505;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #1a1a1a;
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #D4AF37;
+  }
+
+  /* Selection highlight */
+  ::selection {
+    background: rgba(212, 175, 55, 0.25);
+    color: #ffffff;
   }
 }
 
@@ -62,4 +113,23 @@
 .gold-border-glow-hover:hover::before {
   background: linear-gradient(135deg, rgba(243, 229, 171, 0.3), rgba(212, 175, 55, 0.8), rgba(170, 124, 17, 0.3));
   box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+}
+
+/* Global Film Grain texture */
+.film-grain {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  opacity: 0.02;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* Gold Focus Indicators for Keyboard Accessibility */
+*:focus-visible {
+  outline: 2px solid #D4AF37 !important;
+  outline-offset: 4px !important;
 }

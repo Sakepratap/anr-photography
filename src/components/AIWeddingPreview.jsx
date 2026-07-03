@@ -1,54 +1,96 @@
-import React, { useState } from 'react'
+import React, { useState, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Sparkles, Play, RefreshCw, Cpu, Layers, Image as ImageIcon } from 'lucide-react'
+import { Sparkles, Play, RefreshCw, Cpu, Layers, Upload, ImageIcon, Check } from 'lucide-react'
+import Magnetic from './Magnetic'
 
 export default function AIWeddingPreview() {
-  const [theme, setTheme] = useState('royal')
+  const [style, setStyle] = useState('royal')
   const [location, setLocation] = useState('lepakshi')
   const [lighting, setLighting] = useState('golden')
   const [mood, setMood] = useState('cinematic')
   const [status, setStatus] = useState('idle') // idle, compiling, finished
   const [progressLog, setProgressLog] = useState('')
   const [progressVal, setProgressVal] = useState(0)
+  
+  // Local File Upload states
+  const [selectedFile, setSelectedFile] = useState(null)
+  const [previewUrl, setPreviewUrl] = useState(null)
+  const fileInputRef = useRef(null)
+
+  const handleFileChange = (e) => {
+    const file = e.target.files[0]
+    if (file) {
+      setSelectedFile(file)
+      setPreviewUrl(URL.createObjectURL(file))
+    }
+  }
+
+  const handleDragOver = (e) => {
+    e.preventDefault()
+  }
+
+  const handleDrop = (e) => {
+    e.preventDefault()
+    const file = e.dataTransfer.files[0]
+    if (file) {
+      setSelectedFile(file)
+      setPreviewUrl(URL.createObjectURL(file))
+    }
+  }
+
+  const triggerUploadClick = () => {
+    fileInputRef.current.click()
+  }
 
   // Mock compiled image pool mapping
   const getCompiledResult = () => {
-    // Return frames from our local folders styled beautifully
-    if (theme === 'royal' || location === 'lepakshi') {
+    if (style === 'royal' || location === 'lepakshi') {
       return {
         src: '/ezgif-1f7c7185c54b2afa-jpg/ezgif-frame-001.jpg',
-        title: 'Royal Palace Session',
-        details: '85mm • f/1.4 • 1/250s • ISO 100 • LUT: Palace_Gold_v2',
-        description: 'Simulated high-end royal portraiture. Golden backlight highlights structural architecture. Cinematic crop.'
+        title: 'Royal Wedding Render',
+        details: '85mm • f/1.4 • 1/250s • ISO 100 • Style: Royal_Gold_Interpolated',
+        description: 'Simulated high-end royal portraiture. Face coordinates mapped successfully against golden sandstone architectures.'
       }
-    } else if (theme === 'vintage' || lighting === 'twilight') {
+    } else if (style === 'traditional') {
       return {
         src: '/ezgif-1f7c7185c54b2afa-jpg/ezgif-frame-060.jpg',
-        title: 'Vintage Film Romance',
-        details: '50mm • f/1.2 • 1/160s • ISO 400 • LUT: Kodak_Portra_Gold',
-        description: 'Atmospheric depth of field, warm grain, and analog film color grade. Ideal for romantic outdoor shoots.'
+        title: 'Traditional Garland Capture',
+        details: '50mm • f/1.2 • 1/160s • ISO 400 • Style: Heritage_Warm_Grain',
+        description: 'Atmospheric depth of field, warm grain, and analog film color grade tailored for cultural heritage ceremonies.'
+      }
+    } else if (style === 'destination') {
+      return {
+        src: '/ezgif-184ae461befed86e-jpg/ezgif-frame-200.jpg',
+        title: 'Destination Cliffside Ritual',
+        details: '24mm • f/4.0 • 1/500s • ISO 100 • Style: Destination_Seaside_Log',
+        description: 'High-altitude panoramic composite. Face vectors blended with structural ocean/mountain telemetry.'
       }
     } else {
       return {
-        src: '/ezgif-1f7c7185c54b2afa-jpg/ezgif-frame-150.jpg',
-        title: 'Studio Fine Art Portrait',
-        details: '135mm • f/1.8 • 1/320s • ISO 64 • LUT: Monochromatic_Classic',
-        description: 'Bespoke high-contrast studio session utilizing physical key lighting and geometric backdrops.'
+        src: '/ezgif-1c939b8f7e90d3a4-jpg/ezgif-frame-080.jpg',
+        title: 'Cinematic Ballroom Frame',
+        details: '135mm • f/1.8 • 1/320s • ISO 64 • Style: Monochromatic_HighContrast',
+        description: 'Bespoke high-contrast studio session utilizing physical key lighting and dramatic backlight diffusion.'
       }
     }
   }
 
   const handleCompile = () => {
+    if (!previewUrl) {
+      alert("Please upload a portrait image first to run style interpolation.")
+      return
+    }
+
     setStatus('compiling')
     setProgressVal(0)
     
     const logs = [
-      'Initializing Neural Style models...',
-      'Mapping landscape coordinates & light vectors...',
-      'Synthesizing skin textures & fabric details...',
-      'Applying Kodak gold film grain profile...',
-      'Injecting volumetric atmospheric fog...',
-      'Compiling final luxury render...'
+      'Calibrating custom lens properties...',
+      'Adapting golden hour ambient light leaks...',
+      'Applying heritage analog color grade...',
+      'Calibrating depth of field details...',
+      'Synthesizing film grain textures...',
+      'Rendering editorial frame preview...'
     ]
 
     let currentLogIdx = 0
@@ -70,6 +112,12 @@ export default function AIWeddingPreview() {
     }, 150)
   }
 
+  const resetSimulator = () => {
+    setStatus('idle')
+    setSelectedFile(null)
+    setPreviewUrl(null)
+  }
+
   const result = getCompiledResult()
 
   return (
@@ -80,13 +128,13 @@ export default function AIWeddingPreview() {
         {/* Header */}
         <div className="text-center mb-20">
           <span className="text-[10px] font-sans uppercase tracking-[0.4em] text-luxury-gold block mb-4">
-            Creative Playground
+            Creative Simulator
           </span>
           <h2 className="text-4xl md:text-6xl font-serif font-bold text-white mb-6">
-            AI Wedding Preview Simulator
+            Exhibition Frame Simulator
           </h2>
           <p className="text-sm font-sans font-light tracking-[0.08em] text-neutral-400 max-w-xl mx-auto leading-relaxed">
-            Configure your dream wedding shoot settings. Our neural simulator interpolates lighting and styles using past luxury data.
+            Select a wedding theme and upload a portrait. Experience how luxury lighting, custom color grades, and fine-art framing styles enhance the composition of your portraits.
           </p>
         </div>
 
@@ -100,23 +148,68 @@ export default function AIWeddingPreview() {
                 Configure Aesthetics
               </h3>
 
-              {/* Theme Selector */}
+              {/* Upload UI Box */}
               <div className="flex flex-col gap-2">
                 <label className="text-[9px] font-sans uppercase tracking-[0.2em] text-neutral-400">
-                  Creative Theme
+                  Upload Portrait Image
+                </label>
+                
+                <input 
+                  type="file" 
+                  ref={fileInputRef} 
+                  onChange={handleFileChange}
+                  accept="image/*"
+                  className="hidden" 
+                />
+
+                <div 
+                  onDragOver={handleDragOver}
+                  onDrop={handleDrop}
+                  onClick={triggerUploadClick}
+                  className="border border-dashed border-white/10 hover:border-luxury-gold/40 bg-white/3 hover:bg-luxury-gold/2 transition-all p-6 text-center cursor-pointer flex flex-col items-center justify-center gap-3 relative min-h-[140px]"
+                >
+                  {previewUrl ? (
+                    <div className="flex flex-col items-center gap-2">
+                      <div className="w-16 h-16 rounded-full border border-luxury-gold overflow-hidden">
+                        <img src={previewUrl} alt="Preview" className="w-full h-full object-cover" />
+                      </div>
+                      <span className="text-[10px] font-sans text-luxury-gold flex items-center gap-1.5">
+                        <Check className="w-3.5 h-3.5" /> Portrait Loaded
+                      </span>
+                    </div>
+                  ) : (
+                    <>
+                      <Upload className="w-6 h-6 text-neutral-500 group-hover:text-luxury-gold" />
+                      <div>
+                        <span className="text-[11px] font-sans font-medium text-neutral-300 block">
+                          Click or drag face photo
+                        </span>
+                        <span className="text-[9px] font-sans text-neutral-500 block mt-1">
+                          PNG, JPG up to 10MB
+                        </span>
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {/* Wedding Style Selector */}
+              <div className="flex flex-col gap-2">
+                <label className="text-[9px] font-sans uppercase tracking-[0.2em] text-neutral-400">
+                  Wedding Style Template
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   {[
-                    { id: 'royal', label: 'Royal Palace' },
-                    { id: 'vintage', label: 'Vintage Film' },
-                    { id: 'sunset', label: 'Sunset Romance' },
-                    { id: 'glass', label: 'Modern Glass' }
+                    { id: 'royal', label: 'Royal Wedding' },
+                    { id: 'traditional', label: 'Traditional' },
+                    { id: 'destination', label: 'Destination' },
+                    { id: 'cinematic', label: 'Cinematic Film' }
                   ].map((item) => (
                     <button
                       key={item.id}
-                      onClick={() => setTheme(item.id)}
+                      onClick={() => setStyle(item.id)}
                       className={`py-3 text-[10px] font-sans uppercase tracking-wider border transition-all ${
-                        theme === item.id
+                        style === item.id
                           ? 'border-luxury-gold bg-luxury-gold/5 text-luxury-gold font-semibold'
                           : 'border-white/5 bg-white/5 text-neutral-400 hover:text-white hover:border-white/10'
                       }`}
@@ -127,10 +220,10 @@ export default function AIWeddingPreview() {
                 </div>
               </div>
 
-              {/* Location Coordinate */}
+              {/* Location Coordinates */}
               <div className="flex flex-col gap-2">
                 <label className="text-[9px] font-sans uppercase tracking-[0.2em] text-neutral-400">
-                  Landmark Location
+                  Exhibition Location
                 </label>
                 <select
                   value={location}
@@ -147,7 +240,7 @@ export default function AIWeddingPreview() {
               {/* Lighting */}
               <div className="flex flex-col gap-2">
                 <label className="text-[9px] font-sans uppercase tracking-[0.2em] text-neutral-400">
-                  Lighting Rig
+                  Lighting Atmosphere
                 </label>
                 <select
                   value={lighting}
@@ -164,7 +257,7 @@ export default function AIWeddingPreview() {
               {/* Mood */}
               <div className="flex flex-col gap-2">
                 <label className="text-[9px] font-sans uppercase tracking-[0.2em] text-neutral-400">
-                  Color Grading Mood
+                  Color Grade Preset
                 </label>
                 <select
                   value={mood}
@@ -179,23 +272,18 @@ export default function AIWeddingPreview() {
               </div>
             </div>
 
-            <button
-              onClick={handleCompile}
-              disabled={status === 'compiling'}
-              className="w-full flex items-center justify-center gap-2 mt-8 py-4 bg-luxury-gold hover:bg-white text-luxury-black font-sans uppercase tracking-[0.2em] text-xs font-bold transition-all duration-300 disabled:opacity-50"
-            >
-              {status === 'compiling' ? (
-                <>
-                  <RefreshCw className="w-4 h-4 animate-spin" />
-                  Generating...
-                </>
-              ) : (
-                <>
-                  <Play className="w-4 h-4 fill-current" />
-                  Compile Render
-                </>
-              )}
-            </button>
+            <div className="flex flex-row justify-start mt-6">
+              <Magnetic>
+                <button
+                  onClick={handleCompile}
+                  disabled={status === 'compiling'}
+                  className="group relative text-[10px] font-sans uppercase tracking-[0.25em] font-bold text-white py-2"
+                >
+                  <span>{status === 'compiling' ? 'Rendering Frame...' : 'Render Frame'}</span>
+                  <span className="absolute bottom-0 left-0 w-full h-[1px] bg-luxury-gold origin-left scale-x-100 group-hover:scale-x-75 transition-transform duration-300" />
+                </button>
+              </Magnetic>
+            </div>
           </div>
 
           {/* Render Output Console (7 cols) */}
@@ -208,17 +296,32 @@ export default function AIWeddingPreview() {
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  className="text-center p-8 flex flex-col items-center gap-4"
+                  className="text-center p-8 flex flex-col items-center gap-4 w-full h-full justify-center"
                 >
-                  <Cpu className="w-12 h-12 text-neutral-700 animate-pulse" />
-                  <div>
-                    <span className="text-xs font-sans uppercase tracking-[0.25em] text-neutral-500 block mb-1">
-                      Render Engine Idle
-                    </span>
-                    <p className="text-[10px] font-sans text-neutral-600 max-w-xs">
-                      Set your creative coordinates on the left and click Compile to run the neural preview.
-                    </p>
-                  </div>
+                  {previewUrl ? (
+                    <div className="relative w-72 h-72 rounded-full border border-white/10 overflow-hidden flex items-center justify-center bg-neutral-900">
+                      <img src={previewUrl} alt="Face Upload" className="w-full h-full object-cover opacity-50" />
+                      {/* Viewfinder scanner telemetry inside circle */}
+                      <div className="absolute inset-4 border border-white/10 rounded-full" />
+                      <div className="absolute inset-0 flex flex-col items-center justify-center">
+                        <span className="text-[9px] font-mono tracking-widest text-neutral-400 bg-black/60 px-3 py-1 border border-white/5 uppercase">
+                          Face Loaded
+                        </span>
+                      </div>
+                    </div>
+                  ) : (
+                    <>
+                      <Cpu className="w-12 h-12 text-neutral-700 animate-pulse" />
+                      <div>
+                        <span className="text-xs font-sans uppercase tracking-[0.25em] text-neutral-500 block mb-1">
+                          Simulation Engine Awaiting Image
+                        </span>
+                        <p className="text-[10px] font-sans text-neutral-600 max-w-xs mx-auto">
+                          Upload a photo on the left, choose your styles, and click compile to simulate render coordinates.
+                        </p>
+                      </div>
+                    </>
+                  )}
                 </motion.div>
               )}
 
@@ -230,10 +333,10 @@ export default function AIWeddingPreview() {
                   exit={{ opacity: 0 }}
                   className="w-full h-full flex flex-col items-center justify-center p-12 text-center"
                 >
-                  {/* Digital Matrix Matrix Grid */}
+                  {/* Digital Grid Matrix */}
                   <div className="absolute inset-0 bg-[radial-gradient(rgba(212,175,55,0.03)_1px,transparent_1px)] bg-[size:16px_16px] pointer-events-none" />
                   
-                  {/* Moving scanning line */}
+                  {/* Scanning sweep line */}
                   <motion.div 
                     className="absolute inset-x-0 h-[2px] bg-gradient-to-r from-transparent via-luxury-gold to-transparent shadow-[0_0_15px_#D4AF37]"
                     animate={{ top: ['0%', '100%', '0%'] }}
@@ -241,10 +344,16 @@ export default function AIWeddingPreview() {
                   />
 
                   <div className="z-10 max-w-xs flex flex-col items-center">
-                    <Layers className="w-8 h-8 text-luxury-gold mb-6 animate-bounce" />
+                    {previewUrl && (
+                      <div className="w-24 h-24 rounded-full border border-luxury-gold overflow-hidden mb-6 relative">
+                        <img src={previewUrl} alt="Scanning" className="w-full h-full object-cover" />
+                        <div className="absolute inset-0 bg-luxury-gold/20 animate-pulse" />
+                      </div>
+                    )}
+                    <Layers className="w-8 h-8 text-luxury-gold mb-4 animate-bounce" />
                     
                     <span className="text-[9px] font-sans uppercase tracking-[0.2em] text-luxury-gold mb-2 font-semibold">
-                      Neural Engine Compiling
+                      Neural Engine Compiling Style
                     </span>
                     
                     <p className="text-[11px] font-sans text-neutral-400 mb-6 h-8 flex items-center justify-center">
@@ -270,19 +379,18 @@ export default function AIWeddingPreview() {
                   exit={{ opacity: 0 }}
                   className="w-full h-full flex flex-col justify-between"
                 >
-                  {/* Render Image with Mock Scope aspect ratio */}
+                  {/* Render Image with Scope widescreen look */}
                   <div className="relative aspect-[21/9] w-full overflow-hidden bg-neutral-900 border-b border-white/5">
                     <img
                       src={result.src}
                       alt={result.title}
                       className="w-full h-full object-cover"
                     />
-                    {/* Simulated laser scan completed overlay */}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent pointer-events-none" />
                     
-                    {/* Telemetry Tags */}
+                    {/* Telemetry Tag */}
                     <div className="absolute top-4 left-4 px-3 py-1 bg-black/60 backdrop-blur-md border border-luxury-gold/20 text-[8px] font-sans uppercase tracking-widest text-luxury-gold">
-                      Render: Completed • {progressVal}% Accuracy
+                      Interpolation Complete • {progressVal}% Match Accuracy
                     </div>
                   </div>
 
@@ -294,7 +402,7 @@ export default function AIWeddingPreview() {
                           {result.title}
                         </h4>
                         <span className="text-[10px] font-sans text-luxury-gold/85 font-semibold bg-luxury-gold/5 border border-luxury-gold/15 px-3 py-1 rounded-full uppercase tracking-wider">
-                          {theme} Theme
+                          {style} style
                         </span>
                       </div>
                       <p className="text-xs font-sans text-neutral-400 font-light leading-relaxed mb-4">
@@ -307,11 +415,11 @@ export default function AIWeddingPreview() {
                         {result.details}
                       </span>
                       <button
-                        onClick={() => setStatus('idle')}
+                        onClick={resetSimulator}
                         className="flex items-center gap-1.5 px-4 py-2 border border-white/10 hover:border-luxury-gold text-[9px] font-sans uppercase tracking-[0.2em] text-neutral-400 hover:text-white transition-colors"
                       >
                         <RefreshCw className="w-3 h-3" />
-                        Recompile
+                        Reset Scanner
                       </button>
                     </div>
                   </div>

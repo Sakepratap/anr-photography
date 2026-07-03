@@ -227,13 +227,15 @@ function CameraModel({ onShutterClick }) {
   )
 }
 
-export default function ThreeCamera() {
+export default function ThreeCamera({ onShutterClick }) {
   const [shutterSound, setShutterSound] = useState(false)
 
   const handleShutterClick = () => {
-    // Optional click visual feedback trigger state
     setShutterSound(true)
     setTimeout(() => setShutterSound(false), 200)
+    if (onShutterClick) {
+      onShutterClick()
+    }
   }
 
   return (
